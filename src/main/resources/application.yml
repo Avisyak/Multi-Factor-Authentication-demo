@@ -1,0 +1,63 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: mfa-demo
+
+  # ─── DATABASE - PostgreSQL ───
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mfa_demo_db
+    username: mfa_user
+    password: mfa_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+# ─── JWT ───
+app:
+  jwt:
+    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    expiration-ms: 86400000        # 24 h
+    refresh-expiration-ms: 604800000  # 7 d
+
+  # ─── TOTP ───
+  totp:
+    issuer: MFA-Demo
+    window-size: 1       # codes accepted ± 1 interval (30s)
+    qr-width: 300
+    qr-height: 300
+
+  # ─── SECURITY ───
+  security:
+    public-endpoints:
+      - /api/v1/auth/**
+      - /actuator/health
+
+logging:
+  level:
+    com.mfa.demo: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: mfa-demo-postgres
+    environment:
+      POSTGRES_DB: mfa_demo_db
+      POSTGRES_USER: mfa_user
+      POSTGRES_PASSWORD: mfa_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - mfa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mfa_user -d mfa_demo_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional: pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: mfa-demo-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@mfa-demo.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - mfa-network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres-data:
+    driver: local
+  pgadmin-data:
+    driver: local
+
+networks:
+  mfa-network:
+    driver: bridge
